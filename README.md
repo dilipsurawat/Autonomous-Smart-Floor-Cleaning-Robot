@@ -1,4 +1,8 @@
-# ESP32 Vision Floor-Cleaning Robot
+# 🤖 Autonomous Smart Floor-Cleaning Robot
+
+**Repository name:** `autonomous-smart-floor-cleaning-robot`
+
+**Description:** Autonomous IoT floor-cleaning robot using ESP32-CAM vision, OpenCV-based dirt detection, ultrasonic obstacle sensing, Wi-Fi motor control, and grid-based path planning.
 
 An IoT floor-cleaning robot that combines an ESP32 motor controller, ESP32-CAM live video, ultrasonic and edge/obstacle sensing, and a laptop-based Python vision and navigation layer. The laptop processes camera frames with OpenCV, maps detected dirt to a grid, plans routes with BFS, and sends movement and brush commands over Wi-Fi.
 
@@ -94,68 +98,40 @@ Typical hardware:
 
 Pin assignments, motor-driver type, sensor polarity, and firmware endpoints must match the C++ firmware used on the boards. Keep those values documented in the firmware folder or Arduino project as part of the final hardware release.
 
-## Software Setup
-
-Use Python 3.10 or newer on the laptop. From the repository directory:
+## Install and Run
 
 ```powershell
+cd "C:\Users\dilip\OneDrive\Desktop\Brain"
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 python -m compileall -q .
 ```
 
-If PowerShell blocks activation, run the Python commands with the interpreter directly:
-
-```powershell
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-```
-
 ## Laptop-Only Test
 
-This test uses the laptop webcam and a fake ESP32 motor controller. It does not move real motors.
-
-Terminal 1:
-
 ```powershell
-python mock_esp32.py --port 8080
-```
+# Terminal 1
+python mock_esp32.py
 
-Terminal 2:
-
-```powershell
-python -c "from robot_connection import RobotConnection; robot=RobotConnection('127.0.0.1', port=8080); print(robot.connect()); print(robot.get_status())"
-```
-
-For the complete webcam controller, use the default mock port expected by the current `--mock` configuration:
-
-```powershell
+# Terminal 2
 python robot_brain.py --mock
-```
-
-During calibration, point the webcam at a clean floor and press `SPACE`. Press `q` to stop the controller. To test the dashboard instead:
-
-```powershell
 python dashboard.py --mock
 ```
 
-## ESP32 Firmware Upload
+## ESP32 Firmware Commands
 
-The C++ firmware is maintained separately from this Python host project. For each ESP32 board:
+```text
+Arduino IDE 2.x or PlatformIO
+ESP32 board package by Espressif
+Serial Monitor: 115200 baud
+Upload motor-controller firmware to ESP32
+Upload camera-stream firmware to ESP32-CAM
+Check: http://CAM_IP:81/stream
+Check: http://MOTOR_IP/status
+```
 
-1. Install Arduino IDE 2.x or PlatformIO.
-2. Install the correct ESP32 board package from Espressif.
-3. Select the exact board variant, COM port, and upload speed.
-4. Configure Wi-Fi credentials and hardware pin constants in the firmware.
-5. Upload the motor-controller firmware to the ESP32 motor board.
-6. Upload the camera-stream firmware to the ESP32-CAM.
-7. Open Serial Monitor at `115200` baud and record both IP addresses.
-8. Confirm the camera stream at `http://CAM_IP:81/stream`.
-9. Confirm motor status at `http://MOTOR_IP/status` before connecting motors.
-10. Set `CAM_IP` and `MOTOR_IP` in `config.py` or pass them on the command line.
-
-The motor firmware should provide these HTTP GET endpoints because the Python client depends on them:
+Required motor-controller endpoints:
 
 ```text
 /status
@@ -172,8 +148,6 @@ The motor firmware should provide these HTTP GET endpoints because the Python cl
 The `/status` response should include `state`, `brush`, `ir_front_left`, `ir_front_right`, `ir_edge_left`, `ir_edge_right`, `uptime_ms`, `free_heap`, and `last_error`.
 
 ## Running With Hardware
-
-First update the IP addresses in `config.py`, then verify the camera and motor controller independently. Keep the robot lifted off the floor for the first motor test.
 
 ```powershell
 python robot_connection.py --ip 192.168.1.43
@@ -207,3 +181,7 @@ The code currently visible in this repository uses OpenCV grayscale calibration,
 ## License
 
 Add the license you intend to use before publishing the repository.
+
+## Project Name
+
+🤖 **Autonomous Smart Floor-Cleaning Robot**
