@@ -104,9 +104,9 @@ The motor firmware exposes `/status`, `/forward`, `/backward`, `/left`, `/right`
 ## Run With Hardware
 
 ```powershell
-python robot_connection.py --ip 192.168.1.43
-python camera_stream.py --source esp32 --ip 192.168.1.42
-python robot_brain.py --real --cam_ip 192.168.1.42 --motor_ip 192.168.1.43
+python robot_connection.py ip -----------
+python camera_stream.py --source esp32 ip ------------
+python robot_brain.py --real --cam_ip 192.168.1.42 motor_ip ----------------
 ```
 
 The vision code uses OpenCV calibration, thresholding, morphology, and contours. YOLO is not used in this version.
