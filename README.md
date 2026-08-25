@@ -1,4 +1,4 @@
-# ESP32 Vision Floor-Cleaning Robot
+# Autonomous-Smart-Floor-Cleaning-Robot
 
 An IoT floor-cleaning robot that combines an ESP32 motor controller, ESP32-CAM live video, ultrasonic and edge/obstacle sensing, and a laptop-based Python vision and navigation layer. The laptop processes camera frames with OpenCV, maps detected dirt to a grid, plans routes with BFS, and sends movement and brush commands over Wi-Fi.
 
