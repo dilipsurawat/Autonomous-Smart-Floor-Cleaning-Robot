@@ -6,32 +6,21 @@
 
 This project is a small prototype floor-cleaning robot. An ESP32-CAM sends live video to a laptop, where Python and OpenCV look for changes on the floor. The laptop keeps a simple grid map, selects a dirty cell, plans a route with BFS, and sends commands to a second ESP32 that controls the motors, sensors, and cleaning brush.
 
-## Project Highlights
+## Highlights
 
-- Real-time MJPEG video from an ESP32-CAM.
-- Laptop-side OpenCV dirt detection using clean-floor calibration and frame confirmation.
-- Grid-based room mapping with dirty, cleaning, clean, unknown, and obstacle states.
-- Breadth-first search path planning to the nearest dirty cell.
-- Wi-Fi HTTP control for motors, speed, brush, status, and heartbeat safety.
-- Ultrasonic/IR sensor status contract for obstacle and edge detection.
-- Mock ESP32 Flask server and laptop webcam mode for testing without hardware.
+- ESP32-CAM live MJPEG video to a laptop.
+- OpenCV dirt detection using clean-floor calibration.
+- Grid mapping and BFS path planning.
+- Wi-Fi HTTP control for motors, brush, sensors, and heartbeat safety.
+- Ultrasonic/IR obstacle and edge sensing.
+- Mock ESP32 server and laptop webcam test mode.
 - No Raspberry Pi required.
 
-## Hardware At A Glance
+## Hardware
 
-| Component | Role | Compact-build note |
-| --- | --- | --- |
-| ESP32-CAM | On-board camera and live MJPEG stream | Mount above the brush with a clear downward-facing view |
-| ESP32 board | Motor, brush, and sensor controller | Keep it close to the motor driver to reduce wiring |
-| Motor driver | Drives the geared DC motors | Select current rating above the motor stall current |
-| Geared DC motors and wheels | Differential-drive movement | Match both sides and use encoder motors for better accuracy |
-| Brush motor and brush | Floor cleaning action | Use a guarded brush and a separate switched power path |
-| Ultrasonic sensor | Forward obstacle distance | Mount at the front with an unobstructed field of view |
-| IR edge sensors | Detect stairs or floor edges | Place near the front underside of the chassis |
-| Battery and regulator | Separate motor and logic power rails | Add fuse, common ground, and regulated ESP32 supply |
-| Compact chassis | Holds electronics, battery, motors, and brush | Keep camera, battery, and brush weight centered |
+ESP32-CAM, ESP32 motor controller, L298N motor driver, geared DC motors, cleaning brush motor, ultrasonic sensor, IR edge sensors, battery, regulator, and compact chassis.
 
-ESP32 includes Bluetooth hardware, but the current host software communicates over Wi-Fi HTTP. Bluetooth is therefore an available extension point, not an active transport in this release.
+ESP32 Bluetooth hardware is available, but this version uses Wi-Fi HTTP for communication.
 
 ## System Architecture
 
@@ -60,26 +49,9 @@ flowchart LR
   POWER --> DRIVER
 ```
 
-The camera sends real-time visual data to the laptop. The laptop performs image processing, grid mapping, and route planning, while the ESP32 remains responsible for real-time GPIO, motor control, sensor reads, watchdog timeout, and emergency stop behavior.
+The laptop handles vision, mapping, and route planning. The ESP32 boards handle GPIO, motors, sensors, brush control, watchdog timeout, and emergency stop behavior.
 
-The ESP32 boards must run the separate Arduino/C++ firmware. The Python files in this repository are host-side software and cannot run directly on an ESP32.
-
-## Project Layout
-
-| File | Responsibility |
-| --- | --- |
-| `robot_brain.py` | Main cleaning controller |
-| `robot_connection.py` | HTTP communication and heartbeat |
-| `camera_stream.py` | Webcam, video, image, and ESP32-CAM capture |
-| `dirt_detector.py` | OpenCV calibration and dirt zones |
-| `boundary_mapper.py` | Grid map and cleaning state |
-| `path_planner.py` | BFS route planning and timed movement |
-| `dashboard.py` | Live camera, map, and status UI |
-| `mock_esp32.py` | Local Flask motor-controller test double |
-| `config.py` | IP addresses, timing, thresholds, and grid settings |
-| `requirements.txt` | Python dependencies |
-
-### Project Tree
+## Project Tree
 
 ```text
 autonomous-smart-floor-cleaning-robot/
@@ -94,23 +66,13 @@ autonomous-smart-floor-cleaning-robot/
 ├── path_planner.py
 ├── dashboard.py
 ├── mock_esp32.py
+├── firmware/
+│   ├── esp32cam/
+│   │   └── esp32cam_firmware.ino
+│   ├── esp32_motor/
+│   │   └── esp32_motor_firmware.ino
 └── .gitignore
 ```
-
-## Hardware
-
-Typical hardware:
-
-- ESP32-CAM module for live video
-- ESP32 development board for motor and sensor control
-- Motor driver compatible with the selected motors
-- Two or four geared DC motors and wheels
-- Brush motor or rotating cleaning brush
-- Ultrasonic distance sensor for obstacle detection
-- IR edge/cliff sensors, if fitted
-- Battery, regulator, chassis, and wiring
-
-Pin assignments, motor-driver type, sensor polarity, and firmware endpoints must match the C++ firmware used on the boards. Keep those values documented in the firmware folder or Arduino project as part of the final hardware release.
 
 ## Install and Run
 
@@ -133,35 +95,13 @@ python robot_brain.py --mock
 python dashboard.py --mock
 ```
 
-## ESP32 Firmware Commands
+## ESP32 Upload
 
-```text
-Arduino IDE 2.x or PlatformIO
-ESP32 board package by Espressif
-Serial Monitor: 115200 baud
-Upload motor-controller firmware to ESP32
-Upload camera-stream firmware to ESP32-CAM
-Check: http://CAM_IP:81/stream
-Check: http://MOTOR_IP/status
-```
+Upload `firmware/esp32cam/esp32cam_firmware.ino` to the AI-Thinker ESP32-CAM and `firmware/esp32_motor/esp32_motor_firmware.ino` to the regular ESP32 using Arduino IDE 2.x or PlatformIO. Use Serial Monitor at `115200` baud, then set both IP addresses in `config.py`.
 
-Required motor-controller endpoints:
+The motor firmware exposes `/status`, `/forward`, `/backward`, `/left`, `/right`, `/stop`, `/speed`, `/brush_on`, and `/brush_off`.
 
-```text
-/status
-/forward
-/backward
-/left
-/right
-/stop
-/speed?value=0-255
-/brush_on
-/brush_off
-```
-
-The `/status` response should include `state`, `brush`, `ir_front_left`, `ir_front_right`, `ir_edge_left`, `ir_edge_right`, `uptime_ms`, `free_heap`, and `last_error`.
-
-## Running With Hardware
+## Run With Hardware
 
 ```powershell
 python robot_connection.py --ip 192.168.1.43
@@ -169,27 +109,12 @@ python camera_stream.py --source esp32 --ip 192.168.1.42
 python robot_brain.py --real --cam_ip 192.168.1.42 --motor_ip 192.168.1.43
 ```
 
-Tune `MS_PER_CELL`, `MS_PER_90_DEG`, motor speeds, dirt thresholds, and sensor polarity on the real chassis. Timed movement is open-loop, so battery voltage, floor friction, wheel mismatch, and payload affect accuracy.
+The vision code uses OpenCV calibration, thresholding, morphology, and contours. YOLO is not used in this version.
 
-## Vision Model
+## Safety
 
-The Python code in this repository uses OpenCV for vision processing. It records a clean-floor frame, compares new frames with that baseline, and uses thresholding and contours to identify possible dirt areas. YOLO is not part of this repository; no YOLO model or inference code is used by the current implementation.
-
-## Safety Notes
-
-The ESP32 firmware handles the hardware watchdog, emergency stop, motor timeout, and sensor readings. Initial motor tests are performed with the wheels off the ground and at low speed. The battery system uses a regulated logic supply, a common ground, and motor protection.
-
-## Known Scope
-
-- The Python layer is a laptop controller, not ESP32 firmware.
-- Mapping and movement are currently based on timed motion rather than wheel encoders or SLAM.
-- OpenCV detection requires a stable calibration view and consistent lighting.
-- Actual hardware validation still depends on matching the separate C++ firmware contract.
+Test with the wheels off the ground first. The ESP32 firmware provides motor timeout, watchdog, sensor handling, and emergency stop behavior. Timed movement is open-loop and requires calibration for the actual chassis.
 
 ## License
 
 No license has been specified for this project.
-
-## Project Name
-
-🤖 **Autonomous Smart Floor-Cleaning Robot**
