@@ -1,0 +1,31 @@
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.log
+map_save.json
+.env
+.DS_Store
+Thumbs.db
+.vscode/
+
+# Python tooling and test output
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+htmlcov/
+.coverage
+coverage.xml
+
+# Local camera captures and large test media
+captures/
+recordings/
+*.mp4
+*.avi
+*.mov
+*.mkv
+
+# Generated build and distribution output
+build/
+dist/
+*.egg-info/
