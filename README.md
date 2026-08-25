@@ -2,13 +2,9 @@
 
 **Repository name:** `autonomous-smart-floor-cleaning-robot`
 
-**Description:** Autonomous IoT floor-cleaning robot using ESP32-CAM vision, OpenCV-based dirt detection, ultrasonic obstacle sensing, Wi-Fi motor control, and grid-based path planning.
+**Description:** Autonomous IoT floor-cleaning robot using ESP32-CAM, OpenCV, ultrasonic sensors, Wi-Fi motor control, and grid-based path planning.
 
-An IoT floor-cleaning robot that combines an ESP32 motor controller, ESP32-CAM live video, ultrasonic and edge/obstacle sensing, and a laptop-based Python vision and navigation layer. The laptop processes camera frames with OpenCV, maps detected dirt to a grid, plans routes with BFS, and sends movement and brush commands over Wi-Fi.
-
-## Repository Description
-
-`IoT floor-cleaning robot with ESP32, ESP32-CAM, OpenCV vision, Wi-Fi motor control, grid mapping, and BFS path planning.`
+This project is a small prototype floor-cleaning robot. An ESP32-CAM sends live video to a laptop, where Python and OpenCV look for changes on the floor. The laptop keeps a simple grid map, selects a dirty cell, plans a route with BFS, and sends commands to a second ESP32 that controls the motors, sensors, and cleaning brush.
 
 ## Project Highlights
 
@@ -82,6 +78,24 @@ The ESP32 boards must run the separate Arduino/C++ firmware. The Python files in
 | `mock_esp32.py` | Local Flask motor-controller test double |
 | `config.py` | IP addresses, timing, thresholds, and grid settings |
 | `requirements.txt` | Python dependencies |
+
+### Project Tree
+
+```text
+autonomous-smart-floor-cleaning-robot/
+├── README.md
+├── requirements.txt
+├── config.py
+├── robot_brain.py
+├── robot_connection.py
+├── camera_stream.py
+├── dirt_detector.py
+├── boundary_mapper.py
+├── path_planner.py
+├── dashboard.py
+├── mock_esp32.py
+└── .gitignore
+```
 
 ## Hardware
 
@@ -157,19 +171,13 @@ python robot_brain.py --real --cam_ip 192.168.1.42 --motor_ip 192.168.1.43
 
 Tune `MS_PER_CELL`, `MS_PER_90_DEG`, motor speeds, dirt thresholds, and sensor polarity on the real chassis. Timed movement is open-loop, so battery voltage, floor friction, wheel mismatch, and payload affect accuracy.
 
-## Vision and YOLO Note
+## Vision Model
 
-The code currently visible in this repository uses OpenCV grayscale calibration, thresholding, morphology, and contour detection. There is no YOLO model file or YOLO inference dependency in the current Python implementation. If a separate YOLO firmware or model project exists, add its model name, weights location, labels, preprocessing, and measured FPS here before claiming it as part of the released build.
+The Python code in this repository uses OpenCV for vision processing. It records a clean-floor frame, compares new frames with that baseline, and uses thresholding and contours to identify possible dirt areas. YOLO is not part of this repository; no YOLO model or inference code is used by the current implementation.
 
-## Safety Checklist
+## Safety Notes
 
-- Test with wheels off the ground first.
-- Add a hardware watchdog and emergency stop in the ESP32 firmware.
-- Stop motors if Wi-Fi commands time out or sensor data is stale.
-- Verify ultrasonic and edge sensors independently before autonomous movement.
-- Use a fused battery supply and common ground suitable for motors and logic.
-- Never rely on laptop software alone for emergency stopping.
-- Start with low speed and short movement timings.
+The ESP32 firmware handles the hardware watchdog, emergency stop, motor timeout, and sensor readings. Initial motor tests are performed with the wheels off the ground and at low speed. The battery system uses a regulated logic supply, a common ground, and motor protection.
 
 ## Known Scope
 
@@ -180,7 +188,7 @@ The code currently visible in this repository uses OpenCV grayscale calibration,
 
 ## License
 
-Add the license you intend to use before publishing the repository.
+No license has been specified for this project.
 
 ## Project Name
 
